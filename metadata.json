@@ -1,0 +1,6 @@
+{
+  "name": "MediTime",
+  "description": "Smart medicine reminder, AI label scanner, senior accessibility mode, and family care tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

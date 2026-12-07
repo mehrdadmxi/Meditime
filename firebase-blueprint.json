@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Cloud sync root account metadata for an authenticated MediTime user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the account owner." },
+        "displayName": { "type": "string", "description": "Display name of the signed-in user." },
+        "email": { "type": "string", "description": "Email address of the signed-in user." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudFamilyProfile": {
+      "title": "CloudFamilyProfile",
+      "description": "Synchronized family member or caregiver profile under the owner's account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Family member name." },
+        "role": { "type": "string", "enum": ["OWNER", "FAMILY_MEMBER", "CAREGIVER"], "description": "Profile role." },
+        "caregiverAlertsEnabled": { "type": "boolean", "description": "Whether overdue caregiver alerts are enabled." },
+        "consentGranted": { "type": "boolean", "description": "Explicit user consent for caregiver sharing." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "name", "role", "caregiverAlertsEnabled", "consentGranted", "createdAt", "updatedAt"]
+    },
+    "CloudMedicine": {
+      "title": "CloudMedicine",
+      "description": "Synchronized medication record belonging to a family profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "profileId": { "type": "string", "description": "Local/cloud profile identifier." },
+        "name": { "type": "string", "description": "Medication name." },
+        "brand": { "type": "string", "description": "Brand name if provided." },
+        "activeIngredient": { "type": "string", "description": "Active pharmaceutical ingredient." },
+        "type": { "type": "string", "enum": ["TABLET", "CAPSULE", "SYRUP", "DROPS", "INJECTION", "CREAM", "POWDER", "OTHER"] },
+        "strength": { "type": "string", "description": "Strength label e.g. 500 mg." },
+        "dosageAmount": { "type": "number", "description": "Numeric dosage per intake." },
+        "dosageUnit": { "type": "string", "description": "Unit of dosage." },
+        "frequencyType": { "type": "string", "description": "Schedule frequency key." },
+        "scheduleSummary": { "type": "string", "description": "Summary of scheduled times." },
+        "stockQuantity": { "type": "number", "description": "Remaining stock quantity." },
+        "stockUnit": { "type": "string", "description": "Inventory unit." },
+        "refillThreshold": { "type": "number", "description": "Low-stock warning threshold." },
+        "isActive": { "type": "boolean", "description": "Whether medication reminders are active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "profileId", "name", "type", "dosageAmount", "dosageUnit", "frequencyType", "stockQuantity", "refillThreshold", "isActive", "createdAt", "updatedAt"]
+    },
+    "CloudDoseRecord": {
+      "title": "CloudDoseRecord",
+      "description": "Synchronized scheduled or recorded medication dose event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "medicineId": { "type": "string", "description": "Referenced medicine ID." },
+        "profileId": { "type": "string", "description": "Profile ID for the dose." },
+        "medicineName": { "type": "string", "description": "Medicine name snapshot." },
+        "dosageLabel": { "type": "string", "description": "Dosage description." },
+        "scheduledDate": { "type": "string", "description": "ISO local date YYYY-MM-DD." },
+        "scheduledTime": { "type": "string", "description": "Time HH:mm." },
+        "status": { "type": "string", "enum": ["UPCOMING", "DUE_NOW", "TAKEN", "SNOOZED", "MISSED", "SKIPPED"] },
+        "takenAtMillis": { "type": "integer", "description": "Epoch millis when taken, 0 if not taken." },
+        "reminderAttempts": { "type": "integer", "description": "Number of reminder attempts." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "medicineId", "profileId", "medicineName", "dosageLabel", "scheduledDate", "scheduledTime", "status", "takenAtMillis", "reminderAttempts", "createdAt", "updatedAt"]
+    },
+    "CloudCaregiverAlert": {
+      "title": "CloudCaregiverAlert",
+      "description": "Overdue medication alert for authorized caregiver monitoring.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "profileId": { "type": "string", "description": "Profile ID of the patient." },
+        "profileName": { "type": "string", "description": "Patient name." },
+        "medicineName": { "type": "string", "description": "Medicine name." },
+        "scheduledTime": { "type": "string", "description": "Scheduled dose time." },
+        "status": { "type": "string", "enum": ["OVERDUE", "ACKNOWLEDGED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "profileId", "profileName", "medicineName", "scheduledTime", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Root cloud account document for an authenticated MediTime user."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CloudFamilyProfile" },
+      "description": "Family profiles synchronized under the user's account."
+    },
+    "/users/{userId}/medicines/{medicineId}": {
+      "schema": { "$ref": "#/entities/CloudMedicine" },
+      "description": "Medications synchronized under the user's account."
+    },
+    "/users/{userId}/doses/{doseId}": {
+      "schema": { "$ref": "#/entities/CloudDoseRecord" },
+      "description": "Dose intake records synchronized under the user's account."
+    },
+    "/users/{userId}/caregiver_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/CloudCaregiverAlert" },
+      "description": "Overdue medication alerts for caregivers under the user's account."
+    }
+  }
+}

@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidUserAccount(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 120)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFamilyProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.role in ['OWNER', 'FAMILY_MEMBER', 'CAREGIVER'] &&
+             data.caregiverAlertsEnabled is bool &&
+             data.consentGranted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMedicine(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.profileId is string && data.profileId.size() >= 1 && data.profileId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             (!('brand' in data) || data.brand == null || (data.brand is string && data.brand.size() <= 120)) &&
+             (!('activeIngredient' in data) || data.activeIngredient == null || (data.activeIngredient is string && data.activeIngredient.size() <= 120)) &&
+             data.type in ['TABLET', 'CAPSULE', 'SYRUP', 'DROPS', 'INJECTION', 'CREAM', 'POWDER', 'OTHER'] &&
+             (!('strength' in data) || data.strength == null || (data.strength is string && data.strength.size() <= 60)) &&
+             data.dosageAmount is number && data.dosageAmount > 0 && data.dosageAmount <= 10000 &&
+             data.dosageUnit is string && data.dosageUnit.size() >= 1 && data.dosageUnit.size() <= 40 &&
+             data.frequencyType is string && data.frequencyType.size() >= 1 && data.frequencyType.size() <= 40 &&
+             (!('scheduleSummary' in data) || data.scheduleSummary == null || (data.scheduleSummary is string && data.scheduleSummary.size() <= 300)) &&
+             data.stockQuantity is number && data.stockQuantity >= 0 && data.stockQuantity <= 1000000 &&
+             (!('stockUnit' in data) || data.stockUnit == null || (data.stockUnit is string && data.stockUnit.size() <= 40)) &&
+             data.refillThreshold is number && data.refillThreshold >= 0 && data.refillThreshold <= 100000 &&
+             data.isActive is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDoseRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.medicineId is string && data.medicineId.size() >= 1 && data.medicineId.size() <= 128 &&
+             data.profileId is string && data.profileId.size() >= 1 && data.profileId.size() <= 128 &&
+             data.medicineName is string && data.medicineName.size() >= 1 && data.medicineName.size() <= 120 &&
+             data.dosageLabel is string && data.dosageLabel.size() >= 1 && data.dosageLabel.size() <= 80 &&
+             data.scheduledDate is string && data.scheduledDate.size() >= 1 && data.scheduledDate.size() <= 20 &&
+             data.scheduledTime is string && data.scheduledTime.size() >= 1 && data.scheduledTime.size() <= 10 &&
+             data.status in ['UPCOMING', 'DUE_NOW', 'TAKEN', 'SNOOZED', 'MISSED', 'SKIPPED'] &&
+             data.takenAtMillis is int && data.takenAtMillis >= 0 &&
+             data.reminderAttempts is int && data.reminderAttempts >= 0 && data.reminderAttempts <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCaregiverAlert(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.profileId is string && data.profileId.size() >= 1 && data.profileId.size() <= 128 &&
+             data.profileName is string && data.profileName.size() >= 1 && data.profileName.size() <= 80 &&
+             data.medicineName is string && data.medicineName.size() >= 1 && data.medicineName.size() <= 120 &&
+             data.scheduledTime is string && data.scheduledTime.size() >= 1 && data.scheduledTime.size() <= 10 &&
+             data.status in ['OVERDUE', 'ACKNOWLEDGED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+                       isValidUserAccount(incoming());
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(userId) &&
+                       isValidUserAccount(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+
+      match /profiles/{profileId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(profileId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(profileId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'name', 'role', 'caregiverAlertsEnabled', 'consentGranted', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'role', 'caregiverAlertsEnabled', 'consentGranted', 'createdAt', 'updatedAt']) &&
+                         isValidFamilyProfile(incoming());
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(profileId) &&
+                         isValidFamilyProfile(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'caregiverAlertsEnabled', 'consentGranted', 'updatedAt']);
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(profileId);
+      }
+
+      match /medicines/{medicineId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(medicineId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(medicineId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'profileId', 'name', 'type', 'dosageAmount', 'dosageUnit', 'frequencyType', 'stockQuantity', 'refillThreshold', 'isActive', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'profileId', 'name', 'brand', 'activeIngredient', 'type', 'strength', 'dosageAmount', 'dosageUnit', 'frequencyType', 'scheduleSummary', 'stockQuantity', 'stockUnit', 'refillThreshold', 'isActive', 'createdAt', 'updatedAt']) &&
+                         isValidMedicine(incoming());
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(medicineId) &&
+                         isValidMedicine(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['profileId', 'name', 'brand', 'activeIngredient', 'type', 'strength', 'dosageAmount', 'dosageUnit', 'frequencyType', 'scheduleSummary', 'stockQuantity', 'stockUnit', 'refillThreshold', 'isActive', 'updatedAt']);
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(medicineId);
+      }
+
+      match /doses/{doseId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(doseId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(doseId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'medicineId', 'profileId', 'medicineName', 'dosageLabel', 'scheduledDate', 'scheduledTime', 'status', 'takenAtMillis', 'reminderAttempts', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'medicineId', 'profileId', 'medicineName', 'dosageLabel', 'scheduledDate', 'scheduledTime', 'status', 'takenAtMillis', 'reminderAttempts', 'createdAt', 'updatedAt']) &&
+                         isValidDoseRecord(incoming());
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(doseId) &&
+                         isValidDoseRecord(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().medicineId == existing().medicineId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['profileId', 'medicineName', 'dosageLabel', 'scheduledDate', 'scheduledTime', 'status', 'takenAtMillis', 'reminderAttempts', 'updatedAt']);
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(doseId);
+      }
+
+      match /caregiver_alerts/{alertId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(alertId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(alertId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'profileId', 'profileName', 'medicineName', 'scheduledTime', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'profileId', 'profileName', 'medicineName', 'scheduledTime', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidCaregiverAlert(incoming());
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(userId) &&
+                         isValidId(alertId) &&
+                         isValidCaregiverAlert(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'ACKNOWLEDGED' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(alertId);
+      }
+    }
+  }
+}
