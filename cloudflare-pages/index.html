@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MediTime | دستیار هوشمند مدیریت و یادآوری دارو</title>
-  <meta name="description" content="دانلود اپلیکیشن اندروید MediTime — یادآوری دقیق مصرف دارو، نمایش عکس دارو هنگام آلارم، حالت سالمند با صدای راهنما و مدیریت داروهای خانواده." />
+  <meta name="description" content="دانلود اپلیکیشن اندروید MediTime — یادآوری دقیق مصرف دارو، ثبت و نمایش عکس دارو هنگام آلارم، حالت سالمند با صدای راهنما و مدیریت داروهای خانواده." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -32,7 +32,7 @@
         --border: #28423c;
         --text: #ecf5f2;
         --text-muted: #a7c0b8;
-        --primary: #14948c;
+        --primary: #5ce1c6;
         --primary-2: #0b7a69;
         --primary-soft: #104f45;
         --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
@@ -45,38 +45,51 @@
       padding: 0;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at top center, var(--bg-glow) 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.7;
+      line-height: 1.75;
       padding: 24px 16px 48px;
+      text-align: right;
+      direction: rtl;
     }
 
     .container {
-      max-width: 820px;
+      width: 100%;
+      max-width: 860px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .hero {
       background: linear-gradient(135deg, #0a7363, #14948c);
       color: #ffffff;
-      border-radius: 28px;
-      padding: 32px 24px;
+      border-radius: 26px;
+      padding: 30px 26px;
       box-shadow: var(--shadow);
       position: relative;
       overflow: hidden;
+      text-align: right;
     }
 
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
     }
 
     .logo-badge {
@@ -96,29 +109,33 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       margin-bottom: 8px;
     }
 
     h1 {
-      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-size: clamp(1.3rem, 3.2vw, 2.05rem);
       font-weight: 800;
-      line-height: 1.3;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+      text-align: right;
     }
 
     .hero p {
       color: rgba(255, 255, 255, 0.92);
-      margin-top: 10px;
-      font-size: 1rem;
-      max-width: 620px;
+      margin-top: 8px;
+      font-size: clamp(0.92rem, 2.2vw, 1rem);
+      line-height: 1.8;
+      max-width: 680px;
+      text-align: right;
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-top: 24px;
+      margin-top: 22px;
     }
 
     .btn-primary {
@@ -132,7 +149,7 @@
       font-weight: 800;
       padding: 14px 24px;
       border-radius: 16px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
@@ -154,7 +171,7 @@
       font-weight: 700;
       padding: 14px 20px;
       border-radius: 16px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       transition: background 0.18s ease;
     }
 
@@ -164,7 +181,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -173,30 +190,46 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 20px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .card h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
+    .card.featured {
+      border-color: rgba(20, 148, 140, 0.45);
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
     }
 
-    .card p {
-      font-size: 0.92rem;
-      color: var(--text-muted);
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .icon-box {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: var(--primary-soft);
       color: var(--primary);
       display: grid;
       place-items: center;
-      margin-bottom: 12px;
       font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .card h3 {
+      font-size: clamp(0.98rem, 2.4vw, 1.08rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .card p {
+      font-size: clamp(0.88rem, 2.1vw, 0.94rem);
+      color: var(--text-muted);
+      line-height: 1.75;
     }
 
     .guide {
@@ -204,27 +237,83 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 22px;
+      text-align: right;
     }
 
     .guide h2 {
-      font-size: 1.15rem;
+      font-size: clamp(1.05rem, 2.6vw, 1.18rem);
       margin-bottom: 10px;
     }
 
     .guide ol {
       padding-right: 20px;
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: clamp(0.88rem, 2.1vw, 0.95rem);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     footer {
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.86rem;
-      margin-top: 8px;
+      font-size: 0.84rem;
+      margin-top: 6px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 12px 36px;
+      }
+
+      .container {
+        gap: 14px;
+      }
+
+      .hero {
+        padding: 22px 18px;
+        border-radius: 22px;
+      }
+
+      .brand-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .logo-badge {
+        width: 50px;
+        height: 50px;
+      }
+
+      .actions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+        padding: 13px 16px;
+        font-size: 0.94rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .guide {
+        padding: 18px 16px;
+        border-radius: 18px;
+      }
     }
   </style>
 </head>
@@ -233,20 +322,20 @@
     <section class="hero">
       <div class="brand-row">
         <div class="logo-badge" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
             <path d="M12 3a9 9 0 1 0 9 9" stroke="#CFF6EA" stroke-width="2.2" stroke-linecap="round"/>
             <rect x="7.5" y="10" width="9" height="4.2" rx="2.1" transform="rotate(-35 12 12)" fill="#FFFFFF"/>
             <path d="M14.5 17.5l2 2 3.5-4" stroke="#CFF6EA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div>
+        <div class="brand-text">
           <span class="pill-tag">نسخه اندروید • Android APK</span>
           <h1>اپلیکیشن مدیریت و یادآوری دارو MediTime</h1>
         </div>
       </div>
 
       <p>
-        دستیار هوشمند و دقیق برای مصرف به‌موقع داروها؛ با آلارم تمام‌صفحه همراه با عکس دارو، حالت سالمند با صدای راهنمای فارسی، تقویم شمسی و مدیریت داروهای خانواده.
+        دستیار هوشمند و دقیق برای مصرف به‌موقع داروها؛ با آلارم تمام‌صفحه همراه با نمایش تصویر دارو، حالت سالمند با صدای راهنمای فارسی، تقویم شمسی و مدیریت داروهای خانواده.
       </p>
 
       <div class="actions">
@@ -261,24 +350,51 @@
 
     <section class="grid">
       <article class="card">
-        <div class="icon-box" aria-hidden="true">⏰</div>
-        <h3>آلارم دقیق و تمام‌صفحه</h3>
-        <p>پخش زنگ هشدار سر ساعت حتی در حالت قفل گوشی همراه با نمایش تصویر و دوز ثبت‌شده دارو.</p>
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">⏰</div>
+          <h3>آلارم دقیق و تمام‌صفحه</h3>
+        </div>
+        <p>پخش زنگ هشدار سر ساعت حتی در حالت قفل گوشی همراه با نمایش مشخصات کامل و دوز مصرفی دارو.</p>
       </article>
-      <article class="card">
-        <div class="icon-box" aria-hidden="true">🔊</div>
-        <h3>حالت سالمند و راهنمای صوتی</h3>
-        <p>متن درشت، دکمه‌های ساده «بله خوردم / رد کردن» و اعلام صوتی نام و مقدار دارو.</p>
+
+      <article class="card featured">
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">📷</div>
+          <h3>ثبت و نمایش تصویر دارو هنگام آلارم</h3>
+        </div>
+        <p>در این اپلیکیشن می‌توانید هنگام ثبت هر دارو، تصویر بسته یا قرص آن را از دوربین یا گالری ذخیره کنید تا در زمان فرارسیدن نوبت مصرف، هم‌زمان با زنگ هشدار، عکس دارو روی صفحه نمایش داده شود و از هرگونه خطا یا اشتباه در مصرف جلوگیری گردد.</p>
       </article>
+
       <article class="card">
-        <div class="icon-box" aria-hidden="true">📅</div>
-        <h3>تقویم شمسی و گزارش PDF</h3>
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">🔊</div>
+          <h3>حالت سالمند و راهنمای صوتی</h3>
+        </div>
+        <p>متن درشت، دکمه‌های ساده «بله خوردم / رد کردن» و اعلام صوتی نام و مقدار دارو به فارسی.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">📅</div>
+          <h3>تقویم شمسی و گزارش PDF</h3>
+        </div>
         <p>پشتیبانی کامل از تاریخ شمسی و میلادی، نمودار پایبندی هفتگی و خروجی PDF برای پزشک.</p>
       </article>
+
       <article class="card">
-        <div class="icon-box" aria-hidden="true">👨‍👩‍👧‍👦</div>
-        <h3>مدیریت خانواده و موجودی</h3>
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">👨‍👩‍👧‍👦</div>
+          <h3>مدیریت خانواده و موجودی</h3>
+        </div>
         <p>ثبت پروفایل برای اعضای خانواده، هشدار اتمام موجودی دارو و عملکرد کامل به‌صورت آفلاین.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">🛡️</div>
+          <h3>شخصی‌سازی زنگ و حفظ حریم خصوصی</h3>
+        </div>
+        <p>امکان انتخاب آهنگ زنگ، تنظیم زمان تعویق و تکرار هشدارها، قفل امنیتی با رمز و پشتیبان‌گیری محلی.</p>
       </article>
     </section>
 
@@ -292,7 +408,7 @@
     </section>
 
     <footer>
-      MediTime Android App • میزبانی صفحه دانلود با Cloudflare Pages و ساخت خودکار با GitHub Actions
+      MediTime Android App • میزبانی صفحه دانلود با Cloudflare و ساخت خودکار با GitHub Actions
     </footer>
   </main>
 </body>
