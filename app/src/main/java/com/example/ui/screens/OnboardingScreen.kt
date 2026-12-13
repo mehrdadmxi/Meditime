@@ -4,6 +4,14 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,6 +75,7 @@ import com.example.core.i18n.LocalAppStrings
 import com.example.data.local.AppSettings
 import com.example.reminder.DoseScheduler
 import com.example.ui.components.MediTimeLogo
+import com.example.ui.theme.MediThemeExtras
 
 @Composable
 fun OnboardingScreen(
@@ -89,10 +98,16 @@ fun OnboardingScreen(
         onUpdateSettings { it.copy(notificationsEnabled = granted) }
     }
 
+    val animatedStepProgress by animateFloatAsState(
+        targetValue = (step + 1) / 6f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "onboarding_progress"
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MediThemeExtras.screenBackgroundBrush)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding()
             .padding(20.dp),
@@ -132,7 +147,7 @@ fun OnboardingScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 LinearProgressIndicator(
-                    progress = { (step + 1) / 6f },
+                    progress = { animatedStepProgress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
@@ -153,10 +168,18 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
+                AnimatedContent(
+                    targetState = step,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(160))
+                    },
+                    label = "onboarding_step"
+                ) { currentStep ->
                 Column(modifier = Modifier.padding(22.dp)) {
-                    when (step) {
+                    when (currentStep) {
                         0 -> {
                             Image(
                                 painter = painterResource(id = R.drawable.img_onboarding_care),
@@ -364,6 +387,7 @@ fun OnboardingScreen(
                             }
                         }
                     }
+                }
                 }
             }
 

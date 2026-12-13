@@ -480,4 +480,101 @@ class MediTimeUiCujTest {
             b10.right <= b30.left + 1f || b30.right <= b10.left + 1f
         )
     }
+
+    @Test
+    fun stage8_medicineDetails_prominentDeleteButtonConfirmsAndDeletes() {
+        var deleted = false
+        val med = MedicineEntity(
+            id = "med_del_1",
+            profileId = "profile_owner_local",
+            name = "متفورمین",
+            type = MedicineType.TABLET.key,
+            dosageAmount = 1.0,
+            dosageUnit = "قرص",
+            frequencyType = FrequencyType.ONCE_DAILY.key,
+            scheduleEntriesJson = "[]",
+            startDateEpochDay = LocalDate.now().toEpochDay(),
+            isActive = true,
+        )
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalAppStrings provides stringsFor(true)) {
+                MediTimeTheme(isPersian = true) {
+                    com.example.ui.screens.MedicineDetailsScreen(
+                        settings = AppSettings(language = "fa"),
+                        medicine = med,
+                        recentDoses = emptyList(),
+                        onBack = {},
+                        onEdit = {},
+                        onToggleActive = {},
+                        onRestock = {},
+                        onRecordPrn = {},
+                        onDelete = { deleted = true },
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("details_delete_action_btn").performScrollTo().assertIsDisplayed().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(stringsFor(true).confirmDeleteTitle).assertIsDisplayed()
+        composeRule.onAllNodesWithText(stringsFor(true).deleteMedicineBtn)[1].performClick()
+        composeRule.waitForIdle()
+        assertTrue(deleted)
+    }
+
+    @Test
+    fun stage9_darkThemeAndNarrowHome_rendersHeroProgressAndDoseCardCleanly() {
+        val sampleDose = DoseRecordEntity(
+            id = "dose_dark_1",
+            medicineId = "med_dark_1",
+            profileId = "profile_owner_local",
+            medicineName = "ویتامین B12",
+            medicineType = MedicineType.TABLET.key,
+            dosageAmount = 1.0,
+            dosageUnit = "قرص",
+            scheduledDateEpochDay = LocalDate.now().toEpochDay(),
+            scheduledTime = "09:00",
+            scheduledAtMillis = System.currentTimeMillis(),
+            status = DoseStatus.DUE_NOW.key,
+        )
+
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalAppStrings provides stringsFor(true),
+                LocalLayoutDirection provides LayoutDirection.Rtl
+            ) {
+                MediTimeTheme(themeMode = "dark", isPersian = true, seniorMode = false) {
+                    Box(modifier = Modifier.width(320.dp)) {
+                        HomeScreen(
+                            settings = AppSettings(language = "fa", themeMode = "dark"),
+                            activeProfile = FamilyProfileEntity("profile_owner_local", "مادر"),
+                            todayDoses = listOf(sampleDose),
+                            activeMedicines = emptyList(),
+                            isOnline = false,
+                            onToggleSeniorMode = {},
+                            onAddMedicine = {},
+                            onOpenReminder = {},
+                            onConfirmDose = {},
+                            onSnooze10 = {},
+                            onSkipDose = {},
+                            onRecordAsNeeded = {},
+                            onSpeakDose = {},
+                            onLoadDemoData = {}
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("daily_progress_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("home_lazy_list")
+            .performScrollToNode(hasTestTag("home_add_medicine_btn"))
+        composeRule.onNodeWithTag("home_add_medicine_btn").assertIsDisplayed()
+        composeRule.onNodeWithTag("home_lazy_list")
+            .performScrollToNode(hasTestTag("dose_card_dose_dark_1"))
+        composeRule.onNodeWithTag("dose_card_dose_dark_1").assertIsDisplayed()
+    }
 }

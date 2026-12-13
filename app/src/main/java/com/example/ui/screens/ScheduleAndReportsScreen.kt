@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -75,10 +77,7 @@ import com.example.ui.components.DoseCard
 import com.example.ui.components.MedicineThumbnail
 import com.example.ui.components.StatusPill
 import com.example.ui.components.WarningBanner
-import com.example.ui.theme.MediGreenPrimary
-import com.example.ui.theme.StatusDanger
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.MediThemeExtras
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
@@ -104,6 +103,7 @@ fun ScheduleAndReportsScreen(
     onGeneratePdfReport: suspend () -> File,
 ) {
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val isFa = settings.language == "fa"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -113,7 +113,11 @@ fun ScheduleAndReportsScreen(
     var medToRestock by remember { mutableStateOf<MedicineEntity?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = activeTab) {
+        TabRow(
+            selectedTabIndex = activeTab,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary
+        ) {
             Tab(
                 selected = activeTab == 0,
                 onClick = { activeTab = 0 },
@@ -282,9 +286,9 @@ fun ScheduleAndReportsScreen(
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text("${s.scheduledDoses}: ${JalaliCalendar.formatInt(total, isFa)}")
-                                    Text("${s.statusTaken}: ${JalaliCalendar.formatInt(taken, isFa)}", color = StatusSuccess)
-                                    Text("${s.statusMissed}: ${JalaliCalendar.formatInt(missed, isFa)}", color = StatusDanger)
-                                    Text("${s.statusSkipped}: ${JalaliCalendar.formatInt(skipped, isFa)}", color = StatusWarning)
+                                    Text("${s.statusTaken}: ${JalaliCalendar.formatInt(taken, isFa)}", color = extras.successFg, fontWeight = FontWeight.SemiBold)
+                                    Text("${s.statusMissed}: ${JalaliCalendar.formatInt(missed, isFa)}", color = extras.dangerFg, fontWeight = FontWeight.SemiBold)
+                                    Text("${s.statusSkipped}: ${JalaliCalendar.formatInt(skipped, isFa)}", color = extras.warningFg, fontWeight = FontWeight.SemiBold)
                                 }
                                 Text(
                                     text = s.adherenceMedicalDisclaimer,
@@ -415,7 +419,8 @@ fun ScheduleAndReportsScreen(
                                 }
                                 LinearProgressIndicator(
                                     progress = { ratio },
-                                    color = if (lowStock) StatusWarning else MediGreenPrimary,
+                                    color = if (lowStock) extras.warningFg else MaterialTheme.colorScheme.primary,
+                                    trackColor = extras.chartTrack,
                                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp))
                                 )
                                 if (lowStock) {
@@ -537,10 +542,15 @@ private fun AdherenceBarChart(
         }
     }
 
+    val extras = MediThemeExtras
+    val barTopColor = MaterialTheme.colorScheme.primary
+    val barBottomColor = MaterialTheme.colorScheme.secondary
+
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -558,18 +568,22 @@ private fun AdherenceBarChart(
                         val left = idx * slotW + (slotW - barW) / 2f
                         // Background track
                         drawRoundRect(
-                            color = ColorTokensChartTrack,
+                            color = extras.chartTrack,
                             topLeft = Offset(left, 0f),
                             size = Size(barW, size.height),
-                            cornerRadius = CornerRadius(12f, 12f)
+                            cornerRadius = CornerRadius(14f, 14f)
                         )
                         val barH = (size.height * ratio).coerceAtLeast(if (ratio > 0f) 10f else 0f)
                         if (barH > 0f) {
                             drawRoundRect(
-                                color = MediGreenPrimary,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(barTopColor, barBottomColor),
+                                    startY = size.height - barH,
+                                    endY = size.height
+                                ),
                                 topLeft = Offset(left, size.height - barH),
                                 size = Size(barW, barH),
-                                cornerRadius = CornerRadius(12f, 12f)
+                                cornerRadius = CornerRadius(14f, 14f)
                             )
                         }
                     }
@@ -588,5 +602,3 @@ private fun AdherenceBarChart(
         }
     }
 }
-
-private val ColorTokensChartTrack = androidx.compose.ui.graphics.Color(0xFFE2ECE8)

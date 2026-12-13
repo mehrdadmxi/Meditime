@@ -1,8 +1,12 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -45,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,9 +71,7 @@ import com.example.ui.components.MedicineThumbnail
 import com.example.ui.components.OnlineOfflineChip
 import com.example.ui.components.SeniorModeQuickChip
 import com.example.ui.components.WarningBanner
-import com.example.ui.theme.StatusDanger
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.MediThemeExtras
 import kotlinx.coroutines.delay
 import java.io.File
 import java.time.LocalDate
@@ -92,6 +96,7 @@ fun HomeScreen(
     onLoadDemoData: () -> Unit,
 ) {
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val isFa = settings.language == "fa"
     val senior = settings.seniorMode
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -120,7 +125,11 @@ fun HomeScreen(
         it.status == DoseStatus.UPCOMING.key || it.status == DoseStatus.DUE_NOW.key || it.status == DoseStatus.SNOOZED.key
     }
     val progressTarget = if (totalDoses > 0) completedDoses.toFloat() / totalDoses.toFloat() else 0f
-    val animatedProgress by animateFloatAsState(targetValue = progressTarget, label = "progress")
+    val animatedProgress by animateFloatAsState(
+        targetValue = progressTarget,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "progress"
+    )
 
     val nextDose = todayDoses.firstOrNull {
         it.status == DoseStatus.DUE_NOW.key || it.status == DoseStatus.UPCOMING.key || it.status == DoseStatus.SNOOZED.key
@@ -135,38 +144,40 @@ fun HomeScreen(
     ) {
         // Header Row
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MediTimeLogo(size = if (senior) 52.dp else 44.dp)
-                    Column {
-                        Text(
-                            text = "$greeting${activeProfile?.name?.let { "، $it" }.orEmpty()}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = "$dateLabel  •  $timeLabel",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        MediTimeLogo(size = if (senior) 54.dp else 46.dp)
+                        Column {
+                            Text(
+                                text = "$greeting${activeProfile?.name?.let { "، $it" }.orEmpty()}",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = "$dateLabel  •  $timeLabel",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                OnlineOfflineChip(isOnline = isOnline)
-                SeniorModeQuickChip(seniorMode = senior, onToggle = onToggleSeniorMode)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    OnlineOfflineChip(isOnline = isOnline)
+                    SeniorModeQuickChip(seniorMode = senior, onToggle = onToggleSeniorMode)
+                }
             }
         }
 
@@ -179,15 +190,20 @@ fun HomeScreen(
             }
         }
 
-        // Daily Progress Card
+        // Luminous Hero Daily Progress Card
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("daily_progress_card"),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(extras.heroBrush)
+                        .padding(18.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -195,18 +211,29 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = s.todaysProgress,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Text(
-                            text = JalaliCalendar.toLocalizedDigits("$completedDoses / $totalDoses", isFa),
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
                         )
+                        Surface(
+                            color = Color.White.copy(alpha = 0.18f),
+                            shape = RoundedCornerShape(999.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+                        ) {
+                            Text(
+                                text = JalaliCalendar.toLocalizedDigits("$completedDoses / $totalDoses", isFa),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(14.dp))
                     LinearProgressIndicator(
                         progress = { animatedProgress },
+                        color = Color.White,
+                        trackColor = Color.White.copy(alpha = 0.24f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(if (senior) 14.dp else 10.dp)
@@ -215,33 +242,29 @@ fun HomeScreen(
                     Spacer(Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        ProgressStatPill(
+                        HeroProgressStatTile(
                             count = totalDoses,
                             label = s.scheduledDoses,
-                            color = MaterialTheme.colorScheme.primary,
                             isPersian = isFa,
                             modifier = Modifier.weight(1f)
                         )
-                        ProgressStatPill(
+                        HeroProgressStatTile(
                             count = completedDoses,
                             label = s.completedDoses,
-                            color = StatusSuccess,
                             isPersian = isFa,
                             modifier = Modifier.weight(1f)
                         )
-                        ProgressStatPill(
+                        HeroProgressStatTile(
                             count = pendingDoses,
                             label = s.pendingDoses,
-                            color = StatusWarning,
                             isPersian = isFa,
                             modifier = Modifier.weight(1f)
                         )
-                        ProgressStatPill(
+                        HeroProgressStatTile(
                             count = missedDoses,
                             label = s.missedDoses,
-                            color = StatusDanger,
                             isPersian = isFa,
                             modifier = Modifier.weight(1f)
                         )
@@ -252,11 +275,12 @@ fun HomeScreen(
 
         // Next Reminder Banner
         item {
-            Surface(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
                 shape = MaterialTheme.shapes.large,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 onClick = { nextDose?.let { onOpenReminder(it.id) } }
             ) {
                 Row(
@@ -269,33 +293,44 @@ fun HomeScreen(
                         MedicineThumbnail(
                             imagePath = nextPhoto,
                             medicineType = nextDose.medicineType,
-                            size = if (senior) 56.dp else 46.dp
+                            size = if (senior) 56.dp else 48.dp
                         )
                     } else {
-                        Icon(
-                            imageVector = Icons.Filled.NotificationsActive,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(if (senior) 34.dp else 28.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(if (senior) 52.dp else 44.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.NotificationsActive,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(if (senior) 28.dp else 24.dp)
+                            )
+                        }
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = s.nextReminder,
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
                         )
                         if (nextDose != null) {
                             val t = JalaliCalendar.formatTime(nextDose.scheduledTime, settings.timeFormat24h, isFa)
                             val amt = JalaliCalendar.toLocalizedDigits(nextDose.dosageAmount.toString().removeSuffix(".0"), isFa)
                             Text(
                                 text = "${nextDose.medicineName} • $t ($amt ${nextDose.dosageUnit})",
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
                             )
                         } else {
                             Text(
                                 text = s.noUpcomingReminder,
-                                style = MaterialTheme.typography.bodyLarge
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -325,12 +360,13 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .heightIn(min = if (senior) 56.dp else 48.dp)
                         .testTag("home_record_intake_btn"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(s.recordIntakeBtn, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.recordIntakeBtn, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -347,7 +383,17 @@ fun HomeScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
-                Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                    shape = CircleShape
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(7.dp).size(18.dp)
+                    )
+                }
             }
         }
 
@@ -373,7 +419,8 @@ fun HomeScreen(
                     onMarkTaken = { onConfirmDose(dose.id) },
                     onSnooze10 = { onSnooze10(dose.id) },
                     onSkip = { onSkipDose(dose.id) },
-                    onSpeak = { onSpeakDose(dose) }
+                    onSpeak = { onSpeakDose(dose) },
+                    modifier = Modifier.animateItem()
                 )
             }
         }
@@ -429,30 +476,36 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ProgressStatPill(
+private fun HeroProgressStatTile(
     count: Int,
     label: String,
-    color: androidx.compose.ui.graphics.Color,
     isPersian: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.padding(horizontal = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Surface(
+        modifier = modifier,
+        color = Color.White.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
     ) {
-        Text(
-            text = JalaliCalendar.formatInt(count, isPersian),
-            style = MaterialTheme.typography.titleLarge,
-            color = color,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = JalaliCalendar.formatInt(count, isPersian),
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.90f),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

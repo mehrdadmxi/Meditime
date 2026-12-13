@@ -72,9 +72,7 @@ import com.example.data.local.AppSettings
 import com.example.reminder.AlarmAudioController
 import com.example.reminder.DoseScheduler
 import com.example.ui.components.WarningBanner
-import com.example.ui.theme.StatusDanger
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.MediThemeExtras
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
@@ -102,6 +100,7 @@ fun SettingsScreen(
     onPreviewSound: (String) -> Unit = {},
 ) {
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val isFa = settings.language == "fa"
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -178,9 +177,10 @@ fun SettingsScreen(
         Card(
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                containerColor = MaterialTheme.colorScheme.surface
             ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier.fillMaxWidth().testTag("settings_readiness_card")
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -509,8 +509,8 @@ fun SettingsScreen(
                         onClick = onStopTestAlarm,
                         modifier = Modifier.heightIn(min = 50.dp).testTag("stop_test_alarm_btn"),
                         shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusDanger),
-                        border = BorderStroke(1.dp, StatusDanger.copy(alpha = 0.6f))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = extras.dangerFg),
+                        border = BorderStroke(1.dp, extras.dangerFg.copy(alpha = 0.6f))
                     ) {
                         Icon(Icons.Filled.StopCircle, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
@@ -591,8 +591,9 @@ fun SettingsScreen(
             OutlinedButton(
                 onClick = { showDeleteAllConfirm = true },
                 modifier = Modifier.fillMaxWidth().testTag("delete_all_data_btn"),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusDanger),
-                border = BorderStroke(1.dp, StatusDanger.copy(alpha = 0.5f))
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = extras.dangerFg),
+                border = BorderStroke(1.dp, extras.dangerFg.copy(alpha = 0.5f))
             ) {
                 Icon(Icons.Filled.DeleteForever, contentDescription = null)
                 Spacer(Modifier.width(6.dp))

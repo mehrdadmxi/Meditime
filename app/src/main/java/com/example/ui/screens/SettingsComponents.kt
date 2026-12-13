@@ -39,9 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.core.i18n.MediTimeStrings
-import com.example.ui.theme.StatusDanger
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.MediThemeExtras
 
 @Composable
 internal fun SettingsSectionCard(
@@ -54,13 +52,15 @@ internal fun SettingsSectionCard(
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
-                    color = accentColor.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(10.dp)
+                    color = accentColor.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.22f))
                 ) {
                     Icon(
                         imageVector = icon,
@@ -118,6 +118,8 @@ internal fun SettingSwitchRow(
 
 @Composable
 internal fun DiagnosticRow(label: String, ok: Boolean, value: String) {
+    val extras = MediThemeExtras
+    val statusColor = if (ok) extras.successFg else extras.warningFg
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -131,7 +133,7 @@ internal fun DiagnosticRow(label: String, ok: Boolean, value: String) {
             Icon(
                 imageVector = if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                 contentDescription = null,
-                tint = if (ok) StatusSuccess else StatusWarning,
+                tint = statusColor,
                 modifier = Modifier.size(18.dp)
             )
             Text(label, style = MaterialTheme.typography.bodyMedium)
@@ -139,7 +141,7 @@ internal fun DiagnosticRow(label: String, ok: Boolean, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
-            color = if (ok) StatusSuccess else StatusWarning,
+            color = statusColor,
             fontWeight = FontWeight.SemiBold
         )
     }
@@ -150,14 +152,18 @@ internal fun StatusBadgeChip(
     label: String,
     ok: Boolean,
 ) {
+    val extras = MediThemeExtras
+    val fg = if (ok) extras.successFg else extras.warningFg
+    val bg = if (ok) extras.successBg else extras.warningBg
     Surface(
-        color = if (ok) StatusSuccess.copy(alpha = 0.14f) else StatusWarning.copy(alpha = 0.16f),
-        shape = RoundedCornerShape(999.dp)
+        color = bg,
+        shape = RoundedCornerShape(999.dp),
+        border = BorderStroke(1.dp, fg.copy(alpha = 0.25f))
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (ok) StatusSuccess else StatusWarning,
+            color = fg,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
         )
@@ -222,6 +228,7 @@ internal fun DeleteAllDataDialog(
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit,
 ) {
+    val extras = MediThemeExtras
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(strings.deleteAllDataBtn) },
@@ -234,7 +241,7 @@ internal fun DeleteAllDataDialog(
         confirmButton = {
             Button(
                 onClick = onConfirmDelete,
-                colors = ButtonDefaults.buttonColors(containerColor = StatusDanger)
+                colors = ButtonDefaults.buttonColors(containerColor = extras.dangerFg, contentColor = Color.White)
             ) { Text(strings.confirmBtn) }
         },
         dismissButton = {

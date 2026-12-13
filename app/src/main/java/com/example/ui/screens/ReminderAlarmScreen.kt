@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -71,9 +72,7 @@ import com.example.data.local.DoseRecordEntity
 import com.example.data.local.DoseStatus
 import com.example.ui.components.MedicineThumbnail
 import com.example.ui.components.StatusPill
-import com.example.ui.theme.StatusDanger
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.MediThemeExtras
 import java.io.File
 
 @Composable
@@ -123,19 +122,29 @@ fun ReminderAlarmScreen(
         }
     }
 
+    val extras = MediThemeExtras
     val pulseTransition = rememberInfiniteTransition(label = "alarm_halo")
     val pulseScale by pulseTransition.animateFloat(
         initialValue = 1.0f,
-        targetValue = if (isAlarmPlaying) 1.18f else 1.0f,
+        targetValue = if (isAlarmPlaying) 1.16f else 1.0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(900),
+            animation = tween(850),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulse_scale"
     )
+    val outerPulseScale by pulseTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = if (isAlarmPlaying) 1.26f else 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1100),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "outer_pulse_scale"
+    )
     val haloColor by animateColorAsState(
         targetValue = if (isAlarmPlaying) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
         } else {
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
         },
@@ -254,7 +263,13 @@ fun ReminderAlarmScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Box(
                             modifier = Modifier
-                                .size(width = if (senior) 226.dp else 196.dp, height = if (senior) 196.dp else 166.dp)
+                                .size(width = if (senior) 236.dp else 208.dp, height = if (senior) 206.dp else 178.dp)
+                                .scale(outerPulseScale)
+                                .background(haloColor.copy(alpha = 0.14f), RoundedCornerShape(30.dp))
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(width = if (senior) 224.dp else 196.dp, height = if (senior) 194.dp else 166.dp)
                                 .scale(pulseScale)
                                 .background(haloColor, RoundedCornerShape(26.dp))
                         )
@@ -264,7 +279,7 @@ fun ReminderAlarmScreen(
                                 width = if (isAlarmPlaying) 3.dp else 1.5.dp,
                                 color = MaterialTheme.colorScheme.primary
                             ),
-                            shadowElevation = 4.dp,
+                            shadowElevation = 6.dp,
                             modifier = Modifier.testTag("reminder_medicine_photo")
                         ) {
                             AsyncImage(
@@ -281,7 +296,13 @@ fun ReminderAlarmScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Box(
                             modifier = Modifier
-                                .size(if (senior) 146.dp else 120.dp)
+                                .size(if (senior) 160.dp else 132.dp)
+                                .scale(outerPulseScale)
+                                .background(haloColor.copy(alpha = 0.14f), CircleShape)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(if (senior) 144.dp else 118.dp)
                                 .scale(pulseScale)
                                 .background(haloColor, CircleShape)
                         )
@@ -335,7 +356,7 @@ fun ReminderAlarmScreen(
                     Text(
                         text = if (isFa) "$delayStr دقیقه از زمان نوبت گذشته است" else "$delayStr min past scheduled time",
                         style = MaterialTheme.typography.labelLarge,
-                        color = StatusWarning,
+                        color = extras.warningFg,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -418,7 +439,10 @@ fun ReminderAlarmScreen(
                 .heightIn(min = if (senior) 68.dp else 58.dp)
                 .testTag("alarm_taken_btn"),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = StatusSuccess)
+            colors = ButtonDefaults.buttonColors(
+                containerColor = extras.successFg,
+                contentColor = Color.White
+            )
         ) {
             Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(10.dp))
@@ -489,8 +513,8 @@ fun ReminderAlarmScreen(
                 .heightIn(min = if (senior) 60.dp else 52.dp)
                 .testTag("alarm_skip_btn"),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusDanger),
-            border = BorderStroke(1.dp, StatusDanger.copy(alpha = 0.5f))
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = extras.dangerFg),
+            border = BorderStroke(1.dp, extras.dangerFg.copy(alpha = 0.55f))
         ) {
             Icon(Icons.Filled.Close, contentDescription = null)
             Spacer(Modifier.width(8.dp))

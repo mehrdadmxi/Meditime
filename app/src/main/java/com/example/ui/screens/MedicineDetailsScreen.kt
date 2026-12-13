@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,7 +60,7 @@ import com.example.data.local.MedicineType
 import com.example.ui.components.MedicineThumbnail
 import com.example.ui.components.StatusPill
 import com.example.ui.components.WarningBanner
-import com.example.ui.theme.StatusDanger
+import com.example.ui.theme.MediThemeExtras
 import java.time.LocalDate
 
 @Composable
@@ -76,6 +77,7 @@ fun MedicineDetailsScreen(
 ) {
     BackHandler(onBack = onBack)
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val isFa = settings.language == "fa"
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showRestockDialog by remember { mutableStateOf(false) }
@@ -119,15 +121,17 @@ fun MedicineDetailsScreen(
                     Icon(Icons.Filled.Edit, contentDescription = s.editMedicineTitle)
                 }
                 IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.testTag("details_delete_btn")) {
-                    Icon(Icons.Filled.Delete, contentDescription = s.deleteMedicineBtn, tint = StatusDanger)
+                    Icon(Icons.Filled.Delete, contentDescription = s.deleteMedicineBtn, tint = extras.dangerFg)
                 }
             }
         }
 
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Row(
                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -160,9 +164,11 @@ fun MedicineDetailsScreen(
 
         // Schedule Card
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(s.scheduledTimesLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -187,9 +193,11 @@ fun MedicineDetailsScreen(
 
         // Inventory Card
         Card(
+            modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -245,6 +253,30 @@ fun MedicineDetailsScreen(
             }
         }
 
+        // Prominent Delete Medicine Button matching Edit Medicine visibility
+        Button(
+            onClick = { showDeleteConfirm = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("details_delete_action_btn"),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = extras.dangerFg,
+                contentColor = Color.White
+            ),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            Icon(Icons.Filled.Delete, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = s.deleteMedicineBtn,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
         // Recent Doses
         if (recentDoses.isNotEmpty()) {
             Text(s.historyAndReportsTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -252,6 +284,7 @@ fun MedicineDetailsScreen(
                 val dDate = JalaliCalendar.formatShortDate(LocalDate.ofEpochDay(dose.scheduledDateEpochDay), settings.calendarType, isFa)
                 val dTime = JalaliCalendar.formatTime(dose.scheduledTime, settings.timeFormat24h, isFa)
                 Card(
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
@@ -281,7 +314,10 @@ fun MedicineDetailsScreen(
                         showDeleteConfirm = false
                         onDelete()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusDanger)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = extras.dangerFg,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text(s.deleteMedicineBtn)
                 }

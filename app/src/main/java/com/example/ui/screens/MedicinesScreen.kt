@@ -29,7 +29,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,9 +53,7 @@ import com.example.data.local.MedicineType
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MedicineThumbnail
 import com.example.ui.components.WarningBanner
-import com.example.ui.theme.StatusInfoBg
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusWarning
+import com.example.ui.theme.MediThemeExtras
 import java.time.LocalDate
 
 @Composable
@@ -149,9 +146,11 @@ fun MedicinesScreen(
 
         if (hasDemo) {
             item {
+                val extras = MediThemeExtras
                 Surface(
-                    color = StatusInfoBg,
-                    shape = RoundedCornerShape(14.dp),
+                    color = extras.infoBg,
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, extras.infoFg.copy(alpha = 0.28f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -162,13 +161,14 @@ fun MedicinesScreen(
                         Text(
                             text = s.demoDisclaimer,
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(
                             onClick = onClearDemoData,
                             modifier = Modifier.testTag("clear_demo_btn")
                         ) {
-                            Icon(Icons.Filled.DeleteSweep, contentDescription = s.clearDemoData)
+                            Icon(Icons.Filled.DeleteSweep, contentDescription = s.clearDemoData, tint = extras.infoFg)
                         }
                     }
                 }
@@ -194,7 +194,8 @@ fun MedicinesScreen(
                     is24h = settings.timeFormat24h,
                     seniorMode = senior,
                     onClick = { onOpenDetails(med.id) },
-                    onToggleActive = { onToggleActive(med.id) }
+                    onToggleActive = { onToggleActive(med.id) },
+                    modifier = Modifier.animateItem()
                 )
             }
         }
@@ -209,8 +210,10 @@ private fun MedicineListCard(
     seniorMode: Boolean,
     onClick: () -> Unit,
     onToggleActive: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val typeEnum = MedicineType.fromKey(med.type)
     val freqEnum = FrequencyType.fromKey(med.frequencyType)
     val times = LocalJsonCodec.decodeScheduleEntries(med.scheduleEntriesJson)
@@ -224,13 +227,14 @@ private fun MedicineListCard(
     val expiredOrSoon = med.expirationEpochDay != null && med.expirationEpochDay <= LocalDate.now().plusDays(7).toEpochDay()
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .testTag("medicine_card_${med.id}"),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -289,7 +293,7 @@ private fun MedicineListCard(
                     Icon(
                         imageVector = if (med.isActive) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = if (med.isActive) s.pauseMedicineBtn else s.resumeMedicineBtn,
-                        tint = if (med.isActive) StatusWarning else StatusSuccess
+                        tint = if (med.isActive) extras.warningFg else extras.successFg
                     )
                 }
             }

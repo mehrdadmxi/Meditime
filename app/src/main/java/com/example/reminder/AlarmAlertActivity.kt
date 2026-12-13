@@ -8,9 +8,9 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +29,7 @@ import com.example.data.local.MediTimeDatabase
 import com.example.data.local.SettingsRepository
 import com.example.data.repository.MediTimeRepository
 import com.example.ui.screens.ReminderAlarmScreen
+import com.example.ui.theme.MediThemeExtras
 import com.example.ui.theme.MediTimeTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -111,9 +112,10 @@ class AlarmAlertActivity : ComponentActivity() {
                     isPersian = isPersian,
                     seniorMode = settings.seniorMode
                 ) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MediThemeExtras.screenBackgroundBrush)
                     ) {
                         ReminderAlarmScreen(
                             settings = settings,

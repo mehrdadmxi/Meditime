@@ -13,6 +13,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,12 +41,15 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -88,6 +95,8 @@ import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.ReminderAlarmScreen
 import com.example.ui.screens.ScheduleAndReportsScreen
 import com.example.ui.screens.SettingsScreen
+import androidx.compose.ui.graphics.Color
+import com.example.ui.theme.MediThemeExtras
 import com.example.ui.theme.MediTimeTheme
 import com.example.ui.viewmodel.MediTimeViewModel
 import com.example.ui.viewmodel.MediTimeViewModelFactory
@@ -228,7 +237,11 @@ private fun MediTimeRootApp(
             isPersian = isPersian,
             seniorMode = settings.seniorMode
         ) {
-            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MediThemeExtras.screenBackgroundBrush)
+            ) {
                 when {
                     isAppLocked -> {
                         AppLockScreen(
@@ -300,34 +313,49 @@ private fun MediTimeRootApp(
                             val useRail = maxWidth >= 700.dp
 
                             Scaffold(
+                                containerColor = Color.Transparent,
                                 contentWindowInsets = WindowInsets.safeDrawing,
                                 snackbarHost = { SnackbarHost(snackbarHostState) },
                                 bottomBar = {
                                     if (showTopNav && !useRail) {
-                                        NavigationBar {
-                                            navItems.forEach { (route, label, icon) ->
-                                                NavigationBarItem(
-                                                    selected = currentRoute == route,
-                                                    onClick = {
-                                                        navController.navigate(route) {
-                                                            popUpTo(MediRoutes.HOME) { saveState = true }
-                                                            launchSingleTop = true
-                                                            restoreState = true
-                                                        }
-                                                    },
-                                                    alwaysShowLabel = true,
-                                                    icon = { Icon(icon, contentDescription = label) },
-                                                    label = {
-                                                        Text(
-                                                            text = label,
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            maxLines = 1,
-                                                            softWrap = false,
-                                                            overflow = TextOverflow.Ellipsis
-                                                        )
-                                                    },
-                                                    modifier = Modifier.testTag("nav_$route")
-                                                )
+                                        Column {
+                                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                            NavigationBar(
+                                                containerColor = MaterialTheme.colorScheme.surface,
+                                                tonalElevation = 2.dp
+                                            ) {
+                                                navItems.forEach { (route, label, icon) ->
+                                                    NavigationBarItem(
+                                                        selected = currentRoute == route,
+                                                        onClick = {
+                                                            navController.navigate(route) {
+                                                                popUpTo(MediRoutes.HOME) { saveState = true }
+                                                                launchSingleTop = true
+                                                                restoreState = true
+                                                            }
+                                                        },
+                                                        alwaysShowLabel = true,
+                                                        colors = NavigationBarItemDefaults.colors(
+                                                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        ),
+                                                        icon = { Icon(icon, contentDescription = label) },
+                                                        label = {
+                                                            Text(
+                                                                text = label,
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = if (currentRoute == route) FontWeight.Bold else FontWeight.Medium,
+                                                                maxLines = 1,
+                                                                softWrap = false,
+                                                                overflow = TextOverflow.Ellipsis
+                                                            )
+                                                        },
+                                                        modifier = Modifier.testTag("nav_$route")
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -339,7 +367,9 @@ private fun MediTimeRootApp(
                                         .padding(innerPadding)
                                 ) {
                                     if (showTopNav && useRail) {
-                                        NavigationRail {
+                                        NavigationRail(
+                                            containerColor = MaterialTheme.colorScheme.surface
+                                        ) {
                                             navItems.forEach { (route, label, icon) ->
                                                 NavigationRailItem(
                                                     selected = currentRoute == route,
@@ -350,6 +380,13 @@ private fun MediTimeRootApp(
                                                             restoreState = true
                                                         }
                                                     },
+                                                    colors = NavigationRailItemDefaults.colors(
+                                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    ),
                                                     icon = { Icon(icon, contentDescription = label) },
                                                     label = { Text(label) },
                                                     modifier = Modifier.testTag("rail_$route")
@@ -365,7 +402,9 @@ private fun MediTimeRootApp(
                                         Box(modifier = Modifier.widthIn(max = 840.dp).fillMaxSize()) {
                                             NavHost(
                                                 navController = navController,
-                                                startDestination = MediRoutes.HOME
+                                                startDestination = MediRoutes.HOME,
+                                                enterTransition = { fadeIn(animationSpec = tween(210)) },
+                                                exitTransition = { fadeOut(animationSpec = tween(160)) }
                                             ) {
                                                 composable(MediRoutes.HOME) {
                                                     HomeScreen(

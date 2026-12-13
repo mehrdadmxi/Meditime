@@ -82,11 +82,7 @@ import com.example.data.local.FamilyRole
 import com.example.data.local.ReminderEventEntity
 import com.example.data.remote.CloudCaregiverAlert
 import com.example.ui.components.WarningBanner
-import com.example.ui.theme.StatusDanger
-import com.example.ui.theme.StatusSuccess
-import com.example.ui.theme.StatusSuccessBg
-import com.example.ui.theme.StatusWarning
-import com.example.ui.theme.StatusWarningBg
+import com.example.ui.theme.MediThemeExtras
 import com.example.ui.viewmodel.CloudSyncUiState
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
@@ -111,6 +107,7 @@ fun FamilyScreen(
     onAcknowledgeCloudAlert: (String) -> Unit = {},
 ) {
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val isFa = settings.language == "fa"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -166,6 +163,7 @@ fun FamilyScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .animateItem()
                     .clickable { onSelectActiveProfile(profile.id) }
                     .testTag("family_profile_card_${profile.id}"),
                 shape = MaterialTheme.shapes.large,
@@ -178,8 +176,9 @@ fun FamilyScreen(
                 ),
                 border = BorderStroke(
                     width = if (isActive) 2.dp else 1.dp,
-                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                )
+                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (isActive) 2.dp else 1.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
@@ -207,15 +206,20 @@ fun FamilyScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            val syncedCloud = profile.isSynced && cloudUser != null
                             Surface(
-                                color = if (profile.isSynced && cloudUser != null) StatusSuccessBg else StatusWarningBg,
+                                color = if (syncedCloud) extras.successBg else extras.warningBg,
                                 shape = RoundedCornerShape(999.dp),
+                                border = BorderStroke(
+                                    1.dp,
+                                    (if (syncedCloud) extras.successFg else extras.warningFg).copy(alpha = 0.25f)
+                                ),
                                 modifier = Modifier.padding(top = 4.dp)
                             ) {
                                 Text(
-                                    text = if (profile.isSynced && cloudUser != null) s.cloudSyncedBadge else s.localOnlyProfileBadge,
+                                    text = if (syncedCloud) s.cloudSyncedBadge else s.localOnlyProfileBadge,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (profile.isSynced && cloudUser != null) StatusSuccess else StatusWarning,
+                                    color = if (syncedCloud) extras.successFg else extras.warningFg,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
                             }
@@ -225,7 +229,7 @@ fun FamilyScreen(
                         }
                         if (profiles.size > 1) {
                             IconButton(onClick = { onDeleteProfile(profile.id) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = StatusDanger)
+                                Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = extras.dangerFg)
                             }
                         }
                     }
@@ -236,8 +240,8 @@ fun FamilyScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text("${s.completedDoses}: ${JalaliCalendar.formatInt(takenCount, isFa)}/${JalaliCalendar.formatInt(memberDoses.size, isFa)}")
-                        Text("${s.pendingDoses}: ${JalaliCalendar.formatInt(pendingCount, isFa)}", color = StatusWarning)
-                        Text("${s.missedDoses}: ${JalaliCalendar.formatInt(missedCount, isFa)}", color = StatusDanger)
+                        Text("${s.pendingDoses}: ${JalaliCalendar.formatInt(pendingCount, isFa)}", color = extras.warningFg)
+                        Text("${s.missedDoses}: ${JalaliCalendar.formatInt(missedCount, isFa)}", color = extras.dangerFg)
                     }
                 }
             }
@@ -276,7 +280,7 @@ fun FamilyScreen(
                 Card(
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, StatusWarning.copy(alpha = 0.5f))
+                    border = BorderStroke(1.dp, extras.warningFg.copy(alpha = 0.5f))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -296,7 +300,7 @@ fun FamilyScreen(
                                     if (isFa) "هشدار ابری مراقب" else "Cloud Overdue Alert"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (cloudAlert.status == "ACKNOWLEDGED") StatusSuccess else StatusWarning
+                                color = if (cloudAlert.status == "ACKNOWLEDGED") extras.successFg else extras.warningFg
                             )
                         }
                         if (cloudAlert.status != "ACKNOWLEDGED" && cloudAlert.id.isNotBlank()) {
@@ -317,7 +321,8 @@ fun FamilyScreen(
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -327,7 +332,7 @@ fun FamilyScreen(
                         Icon(
                             imageVector = if (cloudUser != null) Icons.Filled.CloudDone else Icons.Filled.CloudOff,
                             contentDescription = null,
-                            tint = if (cloudUser != null) StatusSuccess else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (cloudUser != null) extras.successFg else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(s.cloudSyncSectionTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
@@ -394,7 +399,7 @@ fun FamilyScreen(
                                     } else {
                                         "Synced ${cloudSyncState.syncedItems} records to cloud."
                                     },
-                                    color = StatusSuccess,
+                                    color = extras.successFg,
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
