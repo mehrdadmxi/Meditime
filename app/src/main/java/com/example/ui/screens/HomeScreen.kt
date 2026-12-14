@@ -295,7 +295,10 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = extras.glassSurface),
+                colors = CardDefaults.cardColors(
+                    containerColor = extras.glassSurface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
                 border = BorderStroke(1.dp, extras.glassBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 onClick = { nextDose?.let { onOpenReminder(it.id) } }
@@ -303,14 +306,6 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    extras.glassHighlight.copy(alpha = 0.35f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -408,7 +403,8 @@ fun HomeScreen(
                 Text(
                     text = s.todaysMedicinesTitle,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),

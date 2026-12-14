@@ -396,7 +396,10 @@ fun DoseCard(
             .clickable(onClick = onOpenReminder)
             .testTag("dose_card_${dose.id}"),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         border = BorderStroke(
             width = if (status == DoseStatus.DUE_NOW) 1.5.dp else 1.dp,
             color = borderColor
@@ -406,14 +409,6 @@ fun DoseCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            extras.glassHighlight.copy(alpha = 0.35f),
-                            Color.Transparent
-                        )
-                    )
-                )
                 .drawBehind {
                     val barW = 4.dp.toPx()
                     val x = if (isPersian) size.width - barW else 0f
@@ -445,6 +440,7 @@ fun DoseCard(
                             text = dose.medicineName,
                             style = if (seniorMode) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -603,21 +599,15 @@ fun EmptyStateCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = extras.glassSurface),
+        colors = CardDefaults.cardColors(
+            containerColor = extras.glassSurface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         border = BorderStroke(1.dp, extras.glassBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            extras.glassHighlight.copy(alpha = 0.42f),
-                            Color.Transparent
-                        )
-                    )
-                )
-                .padding(20.dp),
+            modifier = Modifier.padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(

@@ -2,6 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -78,6 +79,7 @@ data class MediExtendedColors(
     val ambientOrbPrimary: Color,
     val ambientOrbSecondary: Color,
     val softCardSurface: Color,
+    val activeCardSurface: Color,
     val glassSurface: Color,
     val glassSurfaceElevated: Color,
     val glassBorder: Color,
@@ -121,11 +123,12 @@ private val LightExtendedColors = MediExtendedColors(
     heroGradientStart = MediHeroStartLight,
     heroGradientEnd = MediHeroEndLight,
     ambientTopGlow = Color(0xFFD8EFE8),
-    ambientOrbPrimary = Color(0x4514B8A6),
-    ambientOrbSecondary = Color(0x3838BDF8),
+    ambientOrbPrimary = Color(0x3814B8A6),
+    ambientOrbSecondary = Color(0x2E38BDF8),
     softCardSurface = Color(0xFFF7FBF9),
-    glassSurface = Color(0xB8FFFFFF),
-    glassSurfaceElevated = Color(0xD9FFFFFF),
+    activeCardSurface = Color(0xFFE7F7F2),
+    glassSurface = Color(0xDCFFFFFF),
+    glassSurfaceElevated = Color(0xECFFFFFF),
     glassBorder = Color(0xCCFFFFFF),
     glassHighlight = Color(0xE8FFFFFF),
     chartTrack = ChartTrackLight,
@@ -147,13 +150,14 @@ private val DarkExtendedColors = MediExtendedColors(
     heroGradientStart = MediHeroStartDark,
     heroGradientEnd = MediHeroEndDark,
     ambientTopGlow = Color(0xFF0C2A25),
-    ambientOrbPrimary = Color(0x3D14B8A6),
-    ambientOrbSecondary = Color(0x300EA5E9),
+    ambientOrbPrimary = Color(0x3314B8A6),
+    ambientOrbSecondary = Color(0x290EA5E9),
     softCardSurface = Color(0xFF152824),
-    glassSurface = Color(0xA6142824),
-    glassSurfaceElevated = Color(0xCC162D28),
-    glassBorder = Color(0x3D7AE8D2),
-    glassHighlight = Color(0xB81D3832),
+    activeCardSurface = Color(0xFF16352F),
+    glassSurface = Color(0xCC132622),
+    glassSurfaceElevated = Color(0xE0162D28),
+    glassBorder = Color(0x457AE8D2),
+    glassHighlight = Color(0xCC1B342E),
     chartTrack = ChartTrackDark,
     successFg = StatusSuccessDark,
     successBg = StatusSuccessBgDark,
@@ -194,11 +198,15 @@ fun MediTimeTheme(
         "light" -> false
         else -> isSystemInDarkTheme()
     }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val extendedColors = if (darkTheme) DarkExtendedColors else LightExtendedColors
 
-    CompositionLocalProvider(LocalMediExtendedColors provides extendedColors) {
+    CompositionLocalProvider(
+        LocalMediExtendedColors provides extendedColors,
+        LocalContentColor provides colorScheme.onBackground,
+    ) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            colorScheme = colorScheme,
             typography = buildMediTimeTypography(isPersian = isPersian, seniorMode = seniorMode),
             shapes = MediTimeShapes,
             content = content,

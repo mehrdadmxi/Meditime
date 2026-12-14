@@ -168,15 +168,12 @@ fun FamilyScreen(
                     .testTag("family_profile_card_${profile.id}"),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isActive) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    }
+                    containerColor = if (isActive) extras.activeCardSurface else extras.glassSurface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 border = BorderStroke(
                     width = if (isActive) 2.dp else 1.dp,
-                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                    color = if (isActive) MaterialTheme.colorScheme.primary else extras.glassBorder
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = if (isActive) 2.dp else 1.dp)
             ) {
@@ -191,7 +188,12 @@ fun FamilyScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(profile.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = profile.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                                 if (isActive) {
                                     Icon(
                                         Icons.Filled.CheckCircle,
@@ -256,8 +258,11 @@ fun FamilyScreen(
             item {
                 Card(
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    colors = CardDefaults.cardColors(
+                        containerColor = extras.glassSurface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    border = BorderStroke(1.dp, extras.glassBorder)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -267,7 +272,8 @@ fun FamilyScreen(
                         Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
                             text = if (isFa) "هیچ هشدار مراقب عقب‌افتاده‌ای ثبت نشده است." else "No overdue caregiver alerts recorded.",
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -279,7 +285,10 @@ fun FamilyScreen(
             items(cloudCaregiverAlerts, key = { "cloud_${it.id}" }) { cloudAlert ->
                 Card(
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    colors = CardDefaults.cardColors(
+                        containerColor = extras.glassSurface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
                     border = BorderStroke(1.dp, extras.warningFg.copy(alpha = 0.5f))
                 ) {
                     Row(
@@ -291,7 +300,8 @@ fun FamilyScreen(
                             Text(
                                 text = "${cloudAlert.profileName}: ${cloudAlert.medicineName} (${cloudAlert.scheduledTime})",
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = if (cloudAlert.status == "ACKNOWLEDGED") {
@@ -320,8 +330,11 @@ fun FamilyScreen(
         item {
             Card(
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(
+                    containerColor = extras.glassSurface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = BorderStroke(1.dp, extras.glassBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

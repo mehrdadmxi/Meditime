@@ -184,7 +184,10 @@ fun OnboardingScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = extras.glassSurface),
+                colors = CardDefaults.cardColors(
+                    containerColor = extras.glassSurface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
                 border = BorderStroke(1.dp, extras.glassBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
@@ -196,16 +199,7 @@ fun OnboardingScreen(
                     label = "onboarding_step"
                 ) { currentStep ->
                 Column(
-                    modifier = Modifier
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    extras.glassHighlight.copy(alpha = 0.40f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                        .padding(22.dp)
+                    modifier = Modifier.padding(22.dp)
                 ) {
                     when (currentStep) {
                         0 -> {
