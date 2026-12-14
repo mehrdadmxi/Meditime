@@ -30,6 +30,8 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Snooze
@@ -242,13 +244,66 @@ fun OnlineOfflineChip(isOnline: Boolean) {
 }
 
 @Composable
+fun ThemeModeQuickChip(
+    isDark: Boolean,
+    isPersian: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val extras = MediThemeExtras
+    val bg by animateColorAsState(
+        targetValue = extras.glassSurfaceElevated,
+        label = "theme_chip_bg"
+    )
+    val fg by animateColorAsState(
+        targetValue = MaterialTheme.colorScheme.primary,
+        label = "theme_chip_fg"
+    )
+    val label = if (isDark) {
+        if (isPersian) "حالت روشن" else "Light Mode"
+    } else {
+        if (isPersian) "حالت تاریک" else "Dark Mode"
+    }
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(999.dp))
+            .clickable(onClick = onToggle)
+            .testTag("home_theme_toggle_btn"),
+        color = bg,
+        shape = RoundedCornerShape(999.dp),
+        border = BorderStroke(1.dp, extras.glassBorder),
+        shadowElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = if (isDark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                contentDescription = label,
+                tint = fg,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
 fun SeniorModeQuickChip(
     seniorMode: Boolean,
     onToggle: () -> Unit,
 ) {
     val s = LocalAppStrings.current
+    val extras = MediThemeExtras
     val bg by animateColorAsState(
-        targetValue = if (seniorMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+        targetValue = if (seniorMode) MaterialTheme.colorScheme.primary else extras.glassSurfaceElevated,
         label = "senior_chip_bg"
     )
     val fg by animateColorAsState(
@@ -264,9 +319,9 @@ fun SeniorModeQuickChip(
         shape = RoundedCornerShape(999.dp),
         border = BorderStroke(
             1.dp,
-            if (seniorMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+            if (seniorMode) MaterialTheme.colorScheme.primary else extras.glassBorder
         ),
-        shadowElevation = if (seniorMode) 2.dp else 0.dp
+        shadowElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -323,14 +378,14 @@ fun DoseCard(
 
     val containerColor by animateColorAsState(
         targetValue = when {
-            status == DoseStatus.DUE_NOW && seniorMode -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-            status == DoseStatus.DUE_NOW -> extras.warningBg.copy(alpha = if (extras.isDark) 0.45f else 0.35f)
-            else -> MaterialTheme.colorScheme.surface
+            status == DoseStatus.DUE_NOW && seniorMode -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
+            status == DoseStatus.DUE_NOW -> extras.warningBg.copy(alpha = if (extras.isDark) 0.50f else 0.45f)
+            else -> extras.glassSurface
         },
         label = "dose_card_container"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (status == DoseStatus.DUE_NOW) extras.warningFg else MaterialTheme.colorScheme.outlineVariant,
+        targetValue = if (status == DoseStatus.DUE_NOW) extras.warningFg else extras.glassBorder,
         label = "dose_card_border"
     )
 
@@ -351,6 +406,14 @@ fun DoseCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            extras.glassHighlight.copy(alpha = 0.35f),
+                            Color.Transparent
+                        )
+                    )
+                )
                 .drawBehind {
                     val barW = 4.dp.toPx()
                     val x = if (isPersian) size.width - barW else 0f
@@ -536,15 +599,25 @@ fun EmptyStateCard(
     secondaryActionLabel: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
 ) {
+    val extras = MediThemeExtras
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = extras.glassSurface),
+        border = BorderStroke(1.dp, extras.glassBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            extras.glassHighlight.copy(alpha = 0.42f),
+                            Color.Transparent
+                        )
+                    )
+                )
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(

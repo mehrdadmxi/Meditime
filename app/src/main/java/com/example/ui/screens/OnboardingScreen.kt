@@ -62,6 +62,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -75,6 +77,7 @@ import com.example.core.i18n.LocalAppStrings
 import com.example.data.local.AppSettings
 import com.example.reminder.DoseScheduler
 import com.example.ui.components.MediTimeLogo
+import com.example.ui.components.ThemeModeQuickChip
 import com.example.ui.theme.MediThemeExtras
 
 @Composable
@@ -104,10 +107,11 @@ fun OnboardingScreen(
         label = "onboarding_progress"
     )
 
+    val extras = MediThemeExtras
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MediThemeExtras.screenBackgroundBrush)
+            .background(Color.Transparent)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding()
             .padding(20.dp),
@@ -138,11 +142,24 @@ fun OnboardingScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    TextButton(
-                        onClick = onFinish,
-                        modifier = Modifier.testTag("onboarding_skip_btn")
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(s.onboardingSkip)
+                        ThemeModeQuickChip(
+                            isDark = extras.isDark,
+                            isPersian = isFa,
+                            onToggle = {
+                                val nextMode = if (extras.isDark) "light" else "dark"
+                                onUpdateSettings { it.copy(themeMode = nextMode) }
+                            }
+                        )
+                        TextButton(
+                            onClick = onFinish,
+                            modifier = Modifier.testTag("onboarding_skip_btn")
+                        ) {
+                            Text(s.onboardingSkip)
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -163,12 +180,12 @@ fun OnboardingScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // Step Body
+            // Step Body (Frosted Glass Card)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(containerColor = extras.glassSurface),
+                border = BorderStroke(1.dp, extras.glassBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 AnimatedContent(
@@ -178,7 +195,18 @@ fun OnboardingScreen(
                     },
                     label = "onboarding_step"
                 ) { currentStep ->
-                Column(modifier = Modifier.padding(22.dp)) {
+                Column(
+                    modifier = Modifier
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    extras.glassHighlight.copy(alpha = 0.40f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                        .padding(22.dp)
+                ) {
                     when (currentStep) {
                         0 -> {
                             Image(

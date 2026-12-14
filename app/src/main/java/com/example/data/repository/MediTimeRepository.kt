@@ -754,7 +754,10 @@ class MediTimeRepository(
     }
 
     suspend fun syncWithCloudIfSignedIn(): Result<Int> {
-        val currentUser = Firebase.auth.currentUser
+        if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
+            return Result.failure(IllegalStateException("Cloud sync is not configured in this build."))
+        }
+        val currentUser = runCatching { Firebase.auth.currentUser }.getOrNull()
             ?: return Result.failure(IllegalStateException("Not signed in with Google."))
 
         return runCatching {

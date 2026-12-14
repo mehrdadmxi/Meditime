@@ -30,6 +30,7 @@ import com.example.reminder.AlarmAudioController
 import com.example.reminder.DoseScheduler
 import com.example.report.PdfReportGenerator
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
@@ -122,8 +123,19 @@ class MediTimeViewModel(
     val recentEvents: StateFlow<List<ReminderEventEntity>> = repository.recentEvents
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
-    val cloudUser: StateFlow<FirebaseUser?> = Firebase.auth.authStateFlow()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), Firebase.auth.currentUser)
+    private val firebaseReady: Boolean =
+        runCatching { FirebaseApp.getApps(appContext).isNotEmpty() }.getOrDefault(false)
+
+    val cloudUser: StateFlow<FirebaseUser?> = if (firebaseReady) {
+        Firebase.auth.authStateFlow()
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000L),
+                runCatching { Firebase.auth.currentUser }.getOrNull()
+            )
+    } else {
+        MutableStateFlow(null)
+    }
 
     // Strictly auth-gated Firestore observation: never queries Firestore while cloudUser == null!
     val cloudCaregiverAlerts: StateFlow<List<CloudCaregiverAlert>> = cloudUser
@@ -523,8 +535,9 @@ class MediTimeViewModel(
     }
 
     fun acknowledgeCloudAlert(alertId: String) {
+        if (!firebaseReady) return
         viewModelScope.launch {
-            FirestoreSyncRepository(appContext).acknowledgeCaregiverAlert(alertId)
+            runCatching { FirestoreSyncRepository(appContext).acknowledgeCaregiverAlert(alertId) }
         }
     }
 

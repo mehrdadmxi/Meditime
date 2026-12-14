@@ -504,4 +504,19 @@ class MediTimeFlowIntegrationTest {
         assertEquals(spoken, second.lastAnnouncementText.value)
         first.stopAlarm()
     }
+
+    @Test
+    fun startupWithoutFirebase_doesNotCrashMediTimeViewModelOrSync() = runBlocking {
+        com.google.firebase.FirebaseApp.clearInstancesForTest()
+        assertTrue(com.google.firebase.FirebaseApp.getApps(context).isEmpty())
+
+        com.example.core.firebase.configureAppCheck(context, null)
+        val vm = com.example.ui.viewmodel.MediTimeViewModelFactory(context)
+            .create(com.example.ui.viewmodel.MediTimeViewModel::class.java)
+
+        assertEquals(null, vm.cloudUser.value)
+        assertTrue(vm.cloudCaregiverAlerts.value.isEmpty())
+        val syncResult = repository.syncWithCloudIfSignedIn()
+        assertTrue(syncResult.isFailure)
+    }
 }

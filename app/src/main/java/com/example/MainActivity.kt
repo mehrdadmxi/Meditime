@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,6 +96,8 @@ import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.ReminderAlarmScreen
 import com.example.ui.screens.ScheduleAndReportsScreen
 import com.example.ui.screens.SettingsScreen
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.example.ui.theme.MediThemeExtras
 import com.example.ui.theme.MediTimeTheme
@@ -237,11 +240,32 @@ private fun MediTimeRootApp(
             isPersian = isPersian,
             seniorMode = settings.seniorMode
         ) {
+            val extras = MediThemeExtras
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MediThemeExtras.screenBackgroundBrush)
+                    .background(extras.screenBackgroundBrush)
             ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(extras.ambientOrbPrimary, Color.Transparent),
+                            center = Offset(size.width * 0.85f, size.height * 0.14f),
+                            radius = size.maxDimension * 0.42f
+                        ),
+                        radius = size.maxDimension * 0.42f,
+                        center = Offset(size.width * 0.85f, size.height * 0.14f)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(extras.ambientOrbSecondary, Color.Transparent),
+                            center = Offset(size.width * 0.12f, size.height * 0.56f),
+                            radius = size.maxDimension * 0.40f
+                        ),
+                        radius = size.maxDimension * 0.40f,
+                        center = Offset(size.width * 0.12f, size.height * 0.56f)
+                    )
+                }
                 when {
                     isAppLocked -> {
                         AppLockScreen(
@@ -319,10 +343,10 @@ private fun MediTimeRootApp(
                                 bottomBar = {
                                     if (showTopNav && !useRail) {
                                         Column {
-                                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                            HorizontalDivider(color = MediThemeExtras.glassBorder)
                                             NavigationBar(
-                                                containerColor = MaterialTheme.colorScheme.surface,
-                                                tonalElevation = 2.dp
+                                                containerColor = MediThemeExtras.glassSurfaceElevated,
+                                                tonalElevation = 0.dp
                                             ) {
                                                 navItems.forEach { (route, label, icon) ->
                                                     NavigationBarItem(
@@ -428,6 +452,11 @@ private fun MediTimeRootApp(
                                                         onRecordAsNeeded = viewModel::recordAsNeededDose,
                                                         onSpeakDose = viewModel::speakDose,
                                                         onLoadDemoData = viewModel::seedDemoData,
+                                                        onToggleTheme = { currentlyDark ->
+                                                            viewModel.updateSettings {
+                                                                it.copy(themeMode = if (currentlyDark) "light" else "dark")
+                                                            }
+                                                        },
                                                     )
                                                 }
 

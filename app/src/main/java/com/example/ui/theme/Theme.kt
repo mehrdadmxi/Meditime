@@ -75,7 +75,13 @@ data class MediExtendedColors(
     val heroGradientStart: Color,
     val heroGradientEnd: Color,
     val ambientTopGlow: Color,
+    val ambientOrbPrimary: Color,
+    val ambientOrbSecondary: Color,
     val softCardSurface: Color,
+    val glassSurface: Color,
+    val glassSurfaceElevated: Color,
+    val glassBorder: Color,
+    val glassHighlight: Color,
     val chartTrack: Color,
     val successFg: Color,
     val successBg: Color,
@@ -100,14 +106,28 @@ data class MediExtendedColors(
                 if (isDark) MediBackgroundDark else MediBackgroundLight,
             )
         )
+
+    val glassCardBrush: Brush
+        get() = Brush.verticalGradient(
+            colors = listOf(
+                glassHighlight,
+                glassSurface,
+            )
+        )
 }
 
 private val LightExtendedColors = MediExtendedColors(
     isDark = false,
     heroGradientStart = MediHeroStartLight,
     heroGradientEnd = MediHeroEndLight,
-    ambientTopGlow = Color(0xFFE3F4EF),
+    ambientTopGlow = Color(0xFFD8EFE8),
+    ambientOrbPrimary = Color(0x4514B8A6),
+    ambientOrbSecondary = Color(0x3838BDF8),
     softCardSurface = Color(0xFFF7FBF9),
+    glassSurface = Color(0xB8FFFFFF),
+    glassSurfaceElevated = Color(0xD9FFFFFF),
+    glassBorder = Color(0xCCFFFFFF),
+    glassHighlight = Color(0xE8FFFFFF),
     chartTrack = ChartTrackLight,
     successFg = StatusSuccess,
     successBg = StatusSuccessBg,
@@ -126,8 +146,14 @@ private val DarkExtendedColors = MediExtendedColors(
     isDark = true,
     heroGradientStart = MediHeroStartDark,
     heroGradientEnd = MediHeroEndDark,
-    ambientTopGlow = Color(0xFF0E2622),
+    ambientTopGlow = Color(0xFF0C2A25),
+    ambientOrbPrimary = Color(0x3D14B8A6),
+    ambientOrbSecondary = Color(0x300EA5E9),
     softCardSurface = Color(0xFF152824),
+    glassSurface = Color(0xA6142824),
+    glassSurfaceElevated = Color(0xCC162D28),
+    glassBorder = Color(0x3D7AE8D2),
+    glassHighlight = Color(0xB81D3832),
     chartTrack = ChartTrackDark,
     successFg = StatusSuccessDark,
     successBg = StatusSuccessBgDark,

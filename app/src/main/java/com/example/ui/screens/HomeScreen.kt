@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +71,7 @@ import com.example.ui.components.MediTimeLogo
 import com.example.ui.components.MedicineThumbnail
 import com.example.ui.components.OnlineOfflineChip
 import com.example.ui.components.SeniorModeQuickChip
+import com.example.ui.components.ThemeModeQuickChip
 import com.example.ui.components.WarningBanner
 import com.example.ui.theme.MediThemeExtras
 import kotlinx.coroutines.delay
@@ -94,6 +96,7 @@ fun HomeScreen(
     onRecordAsNeeded: (MedicineEntity) -> Unit,
     onSpeakDose: (DoseRecordEntity) -> Unit,
     onLoadDemoData: () -> Unit,
+    onToggleTheme: (Boolean) -> Unit = {},
 ) {
     val s = LocalAppStrings.current
     val extras = MediThemeExtras
@@ -158,7 +161,7 @@ fun HomeScreen(
                         MediTimeLogo(size = if (senior) 54.dp else 46.dp)
                         Column {
                             Text(
-                                text = "$greeting${activeProfile?.name?.let { "، $it" }.orEmpty()}",
+                                text = greeting,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onBackground
@@ -177,6 +180,11 @@ fun HomeScreen(
                 ) {
                     OnlineOfflineChip(isOnline = isOnline)
                     SeniorModeQuickChip(seniorMode = senior, onToggle = onToggleSeniorMode)
+                    ThemeModeQuickChip(
+                        isDark = extras.isDark,
+                        isPersian = isFa,
+                        onToggle = { onToggleTheme(extras.isDark) }
+                    )
                 }
             }
         }
@@ -190,18 +198,27 @@ fun HomeScreen(
             }
         }
 
-        // Luminous Hero Daily Progress Card
+        // Luminous Frosted Hero Daily Progress Card
         item {
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("daily_progress_card"),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(extras.heroBrush)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.14f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
                         .padding(18.dp)
                 ) {
                     Row(
@@ -273,18 +290,28 @@ fun HomeScreen(
             }
         }
 
-        // Next Reminder Banner
+        // Next Reminder Frosted Glass Banner
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                colors = CardDefaults.cardColors(containerColor = extras.glassSurface),
+                border = BorderStroke(1.dp, extras.glassBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 onClick = { nextDose?.let { onOpenReminder(it.id) } }
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    extras.glassHighlight.copy(alpha = 0.35f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -484,9 +511,9 @@ private fun HeroProgressStatTile(
 ) {
     Surface(
         modifier = modifier,
-        color = Color.White.copy(alpha = 0.14f),
+        color = Color.White.copy(alpha = 0.18f),
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
