@@ -27,6 +27,7 @@ import com.example.reminder.AlarmAlertService
 import com.example.reminder.DoseScheduler
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -760,7 +761,7 @@ class MediTimeRepository(
         val currentUser = runCatching { Firebase.auth.currentUser }.getOrNull()
             ?: return Result.failure(IllegalStateException("Not signed in with Google."))
 
-        return runCatching {
+        return try {
             val remote = FirestoreSyncRepository(context)
             remote.upsertUserAccount(
                 displayName = currentUser.displayName ?: "MediTime User",
@@ -833,9 +834,12 @@ class MediTimeRepository(
             }
             dao.markAllProfilesSynced(true)
             settingsRepository.update { it.copy(lastSyncMillis = System.currentTimeMillis()) }
-            count
-        }.onFailure { e ->
+            Result.success(count)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Log.e("MediTimeRepository", "Cloud sync failed", e)
+            Result.failure(e)
         }
     }
 

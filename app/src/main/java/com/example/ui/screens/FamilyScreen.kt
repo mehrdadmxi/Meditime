@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import coil.compose.AsyncImage
+import com.example.core.auth.isFirebaseConfigured
 import com.example.core.auth.onGoogleSignInClicked
 import com.example.core.auth.signOutFromMediTime
 import com.example.core.calendar.JalaliCalendar
@@ -117,6 +118,7 @@ fun FamilyScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var isSigningIn by remember { mutableStateOf(false) }
     var authError by remember { mutableStateOf<String?>(null) }
+    val firebaseReady = remember(context) { isFirebaseConfigured(context) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -352,6 +354,16 @@ fun FamilyScreen(
 
                     Text(s.cloudSyncSignInPrompt, style = MaterialTheme.typography.bodyMedium)
 
+                    if (!firebaseReady) {
+                        WarningBanner(
+                            text = if (isFa) {
+                                "پیکربندی Firebase در این فایل APK یافت نشد (فایل google-services.json وجود ندارد). برای فعال شدن ورود با گوگل، نسخه ساخته شده با فایل google-services.json و کلید امضای هم‌خوان را نصب کنید."
+                            } else {
+                                "Firebase is not configured in this APK build (missing google-services.json). Build with google-services.json and the matching signing keystore to enable Google Sign-In."
+                            }
+                        )
+                    }
+
                     authError?.let { err ->
                         WarningBanner(text = err)
                     }
@@ -366,6 +378,7 @@ fun FamilyScreen(
                                     credentialManager = credentialManager,
                                     onAuthSuccess = {
                                         isSigningIn = false
+                                        authError = null
                                         onSyncCloudNow()
                                     },
                                     onAuthError = { msg ->
@@ -373,10 +386,11 @@ fun FamilyScreen(
                                         authError = msg
                                     },
                                     scope = scope,
+                                    isPersian = isFa,
                                     onAuthCancelled = { isSigningIn = false }
                                 )
                             },
-                            enabled = !isSigningIn,
+                            enabled = !isSigningIn && firebaseReady,
                             modifier = Modifier.fillMaxWidth().height(50.dp).testTag("google_signin_btn")
                         ) {
                             if (isSigningIn) {
@@ -433,6 +447,7 @@ fun FamilyScreen(
                             }
                             OutlinedButton(
                                 onClick = {
+                                    authError = null
                                     signOutFromMediTime(credentialManager, scope)
                                 },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("google_signout_btn"),
